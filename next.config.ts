@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { url } from "node:inspector/promises";
+import { hostname } from "node:os";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -14,6 +16,15 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        pathname: "/**",
+      },
+    ],
   },
 };
 

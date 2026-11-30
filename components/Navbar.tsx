@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search, User, X, Film, Star } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 
+
 const LibreBaskerville = Libre_Baskerville({
   subsets: ["latin"],
   weight: "variable",
@@ -141,7 +142,7 @@ export default function Navbar() {
                       }`}
                     >
                       {isActive && <navPath.icon size={17} strokeWidth={2} />}
-                      <span >{navPath.text}</span>
+                      <span>{navPath.text}</span>
                     </Link>
                   );
                 })}

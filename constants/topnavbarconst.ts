@@ -1,11 +1,11 @@
 import type { NavBarPath } from "@/types";
-import { Home, Save, Tv } from "lucide-react";
+import { Popcorn, Save, Tv } from "lucide-react";
 
 export const TopBarPaths: NavBarPath[] = [
   {
     text: "Home",
     path: "/",
-    icon: Home,
+    icon: Popcorn,
   },
   {
     text: "Shows",
