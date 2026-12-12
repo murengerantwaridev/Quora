@@ -10,7 +10,7 @@ export default function MovieCoursel(): JSX.Element {
       albumId: 1,
       id: 37,
       title: "totam voluptas iusto deserunt dolores",
-      url: "https://picsum.photos/seed/37/600",
+      url: "https://image.tmdb.org/t/p/original/vEfc6KRianTgAw66NXxNtHX0zap.jpg",
       thumbnailUrl: "https://picsum.photos/seed/37/150",
     },
     {
@@ -78,13 +78,13 @@ export default function MovieCoursel(): JSX.Element {
     },
   ];
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev === json.length - 1 ? 0 : prev + 1));
-    }, 3000);
+  // useEffect(() => {
+  setInterval(() => {
+    setActiveIndex((prev) => (prev === json.length - 1 ? 0 : prev + 1));
+  }, 3000);
 
-    return () => clearInterval(interval);
-  }, [json.length]);
+  // return () => clearInterval(interval);
+  // }, [json.length]);
 
   return (
     <main className="w-full h-screen bg-black overflow-hidden relative">
@@ -95,7 +95,7 @@ export default function MovieCoursel(): JSX.Element {
         {json.map((img, i): JSX.Element => {
           return (
             <div key={i} className="h-screen w-screen relative shrink-0">
-              <Image src={img.url} fill alt={img.url} />
+              {/*<Image src={img.url} fill alt={img.url} />*/}
             </div>
           );
         })}
