@@ -4,9 +4,8 @@ import { Libre_Baskerville } from "next/font/google";
 import { TopBarPaths } from "@/constants/topnavbarconst";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, User, X, Film, Star } from "lucide-react";
+import { Search, X, Film, Star } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
-
 
 const LibreBaskerville = Libre_Baskerville({
   subsets: ["latin"],
@@ -196,7 +195,7 @@ export default function Navbar() {
           </div>
 
           {searchOpen && (
-            <div className="mt-2.5 w-full min-w-[300px] sm:min-w-[380px] overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/75 p-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_12px_24px_rgba(0,0,0,0.75)]">
+            <div className="mt-2.5 w-full min-w-75 sm:min-w-95 overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/75 p-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_12px_24px_rgba(0,0,0,0.75)]">
               {filteredMovies.length > 0 ? (
                 <div className="flex flex-col gap-1">
                   {filteredMovies.map((movie) => (

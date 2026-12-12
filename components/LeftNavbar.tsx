@@ -8,7 +8,7 @@ export default function LeftNavbar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-4 top-0 h-screen flex items-center justify-center z-50 pointer-events-none">
+    <aside className="fixed -left-20 top-0 h-screen flex items-center justify-center z-50 pointer-events-none">
       <nav className="pointer-events-auto flex flex-col items-center gap-2 rounded-full border border-white/15 bg-neutral-950/55 p-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_12px_rgba(0,0,0,0.65)]">
         {NavBarPaths.map((navPath) => {
           const isActive =
