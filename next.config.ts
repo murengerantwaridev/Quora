@@ -21,13 +21,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "picsum.photos",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
         hostname: "image.tmdb.org",
-        pathname: "/**",
+        pathname: "/t/p/**",
       },
     ],
   },

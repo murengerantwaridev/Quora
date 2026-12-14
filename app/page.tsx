@@ -1,9 +1,12 @@
+import { getMovies } from "@/api/getMovies";
 import MovieCoursel from "@/components/MovieCoursel";
-import React from "react";
-export default function Rootpage(): React.ReactNode {
+import { JSX } from "react/jsx-runtime";
+export default async function Rootpage() {
+  const getMoviesView = await getMovies();
+  console.log(getMoviesView);
   return (
     <main>
-      <MovieCoursel />
+      <MovieCoursel movies={getMoviesView} />
       <div className="h-screen bg-black"></div>
     </main>
   );

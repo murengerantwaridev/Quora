@@ -8,8 +8,8 @@ export default function LeftNavbar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed -left-20 top-0 h-screen flex items-center justify-center z-50 pointer-events-none">
-      <nav className="pointer-events-auto flex flex-col items-center gap-2 rounded-full border border-white/15 bg-neutral-950/55 p-2 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_12px_rgba(0,0,0,0.65)]">
+    <aside className="group fixed top-0 left-0 z-50 flex h-screen w-16 items-center justify-start">
+      <nav className="pointer-events-auto flex -translate-x-20 flex-col items-center gap-2 rounded-full border border-white/15 bg-neutral-950/55 p-2 opacity-0 shadow-[0_8px_12px_rgba(0,0,0,0.65)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 ease-out group-hover:translate-x-4 group-hover:opacity-100">
         {NavBarPaths.map((navPath) => {
           const isActive =
             navPath.path === "/"
@@ -21,16 +21,16 @@ export default function LeftNavbar() {
               key={navPath.path}
               href={navPath.path}
               aria-label={navPath.text}
-              className={`group relative flex items-center justify-center rounded-full p-2.5 transition-all duration-200 cursor-pointer hover:scale-105 ${
+              className={`group/item relative flex cursor-pointer items-center justify-center rounded-full p-2.5 transition-all duration-200 hover:scale-105 ${
                 isActive
-                  ? "border border-white/15 bg-white text-black sha-dow-sm"
+                  ? "border border-white/15 bg-white text-black shadow-sm"
                   : "border border-transparent text-white/75 hover:bg-white/15 hover:text-white"
               }`}
             >
               <navPath.icon size={20} strokeWidth={1.75} />
 
               {navPath.text && (
-                <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-full border border-white/15 bg-neutral-950/80 px-3 py-1 text-xs font-medium text-white/90 opacity-0 backdrop-blur-xl transition-all duration-200 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                <span className="pointer-events-none absolute left-14 -translate-x-1 whitespace-nowrap rounded-full border border-white/15 bg-neutral-950/80 px-3 py-1 text-xs font-medium text-white/90 opacity-0 shadow-[0_4px_10px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100">
                   {navPath.text}
                 </span>
               )}
