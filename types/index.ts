@@ -29,3 +29,19 @@ export type TMDBResponse = {
   total_pages: number;
   total_results: number;
 };
+export type MovieCarouselProps = {
+  movies: Movie[];
+};
+export type TMDBImageAsset = {
+  aspect_ratio: number;
+  file_path: string;
+  height: number;
+  iso_639_1: string | null;
+  width: number;
+};
+export type TMDBMovieImagesResponse = {
+  id: number;
+  backdrops: TMDBImageAsset[];
+  logos: TMDBImageAsset[];
+  posters: TMDBImageAsset[];
+};
