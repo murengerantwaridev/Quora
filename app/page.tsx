@@ -1,27 +1,39 @@
-import { getMovieLogoUrl, getMovies } from "@/api/getMovies";
-import MovieCoursel from "@/components/MovieCoursel";
-import { JSX } from "react/jsx-runtime";
-export default async function Rootpage(): JSX.Element {
-  const Image = [];
-  const getMoviesView = await getMovies();
-  if (!getMoviesView) {
-    return <p>Opps!</p>;
-  }
-  getMoviesView.map(async (movie, index) => {
-    const movieLogoUrl = await getMovieLogoUrl(
-      movie.id,
-      `${process.env.TMDB_ACCESS_TOKEN}`,
+  import { getMovieLogoUrl, getMovies } from "@/api/getMovies";
+  import MovieCoursel from "@/components/MovieCoursel";
+  import type { ImageType } from "@/types";
+  import type { JSX } from "react";
+  
+  export default async function Rootpage(): Promise<JSX.Element> {
+    const movies = await getMovies();
+  
+    if (!movies || movies.length === 0) {
+      return (
+        <main className="flex h-screen items-center justify-center bg-black text-white">
+          <p>Oops! No movies found.</p>
+        </main>
+      );
+    }
+  
+    const token = process.env.TMDB_ACCESS_TOKEN;
+  
+    const Images: ImageType[] = await Promise.all(
+      movies.map(async (movie) => {
+        try {
+          const logoUrl = token
+            ? await getMovieLogoUrl(movie.id, token, "original")
+            : null;
+          return { id: movie.id, url: logoUrl };
+        } catch (err) {
+          console.error(`Failed to fetch logo for movie ${movie.id}:`, err);
+          return { id: movie.id, url: null };
+        }
+      }),
     );
-    Image.push({
-      id: movie.id,
-      url: movieLogoUrl,
-    });
-  });
-  console.log(getMoviesView);
-  return (
-    <main>
-      <MovieCoursel movies={getMoviesView} />
-      <div className="h-screen bg-black"></div>
-    </main>
-  );
-}
+  
+    return (
+      <main>
+        <MovieCoursel movies={movies} Images={Images} />
+        <div className="h-screen bg-black" />
+      </main>
+    );
+  }

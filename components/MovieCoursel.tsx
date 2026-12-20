@@ -1,12 +1,14 @@
+
 "use client";
 
-import type { MovieCarouselProps } from "@/types";
+import type { ImageType, Movie, MovieCarouselProps } from "@/types";
 import { Info, Play, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type JSX } from "react";
+import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 
 const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/original";
+const AUTOPLAY_MS = 4000;
 
 const TMDB_GENRES: Record<number, string> = {
   28: "Action",
@@ -30,37 +32,77 @@ const TMDB_GENRES: Record<number, string> = {
   37: "Western",
 };
 
+function toTmdbBackdropUrl(movie: Movie): string | null {
+  const rawPath = movie.backdrop_path || movie.poster_path;
+
+  if (!rawPath) return null;
+
+  return `${TMDB_BACKDROP_BASE}${
+    rawPath.startsWith("/") ? rawPath : `/${rawPath}`
+  }`;
+}
+
 export default function MovieCarousel({
   movies,
-}: MovieCarouselProps): JSX.Element | null {
-  const movieKey = useMemo(
-    () => (movies ? movies.map((m) => m.id).join(",") : ""),
-    [movies],
-  );
+  Images,
+}: MovieCarouselProps & { Images?: ImageType[] }): JSX.Element | null {
+  const movieCount = movies?.length ?? 0;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [prevMovieKey, setPrevMovieKey] = useState(movieKey);
   const [isPaused, setIsPaused] = useState(false);
 
-  if (movieKey !== prevMovieKey) {
-    setPrevMovieKey(movieKey);
-    setActiveIndex(0);
-  }
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const safeIndex = movieCount > 0 ? activeIndex % movieCount : 0;
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (movieCount <= 0) return;
+
+      setActiveIndex(((index % movieCount) + movieCount) % movieCount);
+    },
+    [movieCount],
+  );
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) =>
+      movieCount > 0 ? (prev + 1) % movieCount : 0,
+    );
+  }, [movieCount]);
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) =>
+      movieCount > 0 ? (prev - 1 + movieCount) % movieCount : 0,
+    );
+  }, [movieCount]);
+
+  // Autoplay management
   useEffect(() => {
-    if (!movies || movies.length <= 1 || isPaused) return;
+    if (movieCount <= 1 || isPaused) return;
 
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev === movies.length - 1 ? 0 : prev + 1));
-    }, 4000);
+    intervalRef.current = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % movieCount);
+    }, AUTOPLAY_MS);
 
-    return () => clearInterval(interval);
-  }, [movieKey, movies, isPaused]);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [movieCount, isPaused]);
 
-  if (!movies || movies.length === 0) return null;
+  // Reset index when movie list changes
+  useEffect(() => {
+    setActiveIndex((prev) =>
+      movieCount > 0 ? prev % movieCount : 0,
+    );
+  }, [movieCount]);
 
-  const safeIndex = activeIndex < movies.length ? activeIndex : 0;
-  const activeMovie = movies[safeIndex] ?? movies[0];
+  if (!movies || movieCount === 0) return null;
+
+  const activeMovie = movies[safeIndex];
+  const activeLogo = Images?.[safeIndex];
 
   const genreNames = (activeMovie.genre_ids ?? [])
     .map((id) => TMDB_GENRES[id])
@@ -77,39 +119,39 @@ export default function MovieCarousel({
     <section
       aria-roledescription="carousel"
       aria-label="Featured movies"
+      data-active-index={safeIndex}
+      className="relative h-[85vh] min-h-[540px] w-full overflow-hidden bg-black text-white md:h-[90vh]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={() => setIsPaused(false)}
-      className="relative h-[85vh] min-h-135 w-full overflow-hidden bg-black text-white md:h-[90vh]"
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsPaused(false);
+        }
+      }}
     >
       {/* Slides Track */}
       <div
-        className="flex h-full w-full transition-transform duration-500 ease-out"
-        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+        className="flex h-full w-full"
+        style={{
+          transform: `translate3d(-${safeIndex * 100}%, 0, 0)`,
+          transition: "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       >
         {movies.map((movie, idx): JSX.Element => {
-          const rawPath = movie.backdrop_path || movie.poster_path;
-          const normalizedPath = rawPath
-            ? rawPath.startsWith("/")
-              ? rawPath
-              : `/${rawPath}`
-            : null;
-          const imageUrl = normalizedPath
-            ? `${TMDB_BACKDROP_BASE}${normalizedPath}`
-            : null;
+          const imageUrl = toTmdbBackdropUrl(movie);
 
           return (
             <div
               key={movie.id}
-              className="relative h-full w-full shrink-0 bg-neutral-950"
+              className="relative h-full w-full flex-[0_0_100%] bg-neutral-950"
             >
               {imageUrl && (
                 <Image
                   src={imageUrl}
                   alt={movie.title}
                   fill
-                  priority={idx === 0}
+                  priority={idx === safeIndex}
                   sizes="100vw"
                   className="object-cover object-top"
                 />
@@ -120,19 +162,24 @@ export default function MovieCarousel({
       </div>
 
       {/* Gradient & Content Overlay */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-end gap-6 bg-linear-to-t from-black via-black/40 to-transparent p-6 sm:p-10 md:flex-row md:items-end md:justify-between md:p-14 lg:p-20">
-        {/* Movie Info & Actions */}
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-end gap-6 bg-gradient-to-t from-black via-black/40 to-transparent p-6 sm:p-10 md:flex-row md:items-end md:justify-between md:p-14 lg:p-20">
         <div className="flex max-w-2xl flex-col gap-3 md:my-auto md:gap-4">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
-            {activeMovie.title}
-          </h1>
+          {activeLogo?.url && (
+            <Image
+              src={activeLogo.url}
+              height={160}
+              width={400}
+              alt={`${activeMovie.title} logo`}
+              className="max-h-24 w-auto max-w-64 object-contain object-left sm:max-h-32 sm:max-w-80"
+            />
+          )}
 
-          {/* Rating & Metadata */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold text-white/90 sm:text-base">
             <div className="inline-flex items-center gap-1.5">
-              <Star className="h-4 w-4 fill-white text-white lg:h-4.5 lg:w-4.5" />
+              <Star className="h-4 w-4 fill-white text-white lg:h-[18px] lg:w-[18px]" />
               <span>{(activeMovie.vote_average ?? 0).toFixed(1)}</span>
             </div>
+
             {metadataItems.map((item, i): JSX.Element => (
               <div key={`${item}-${i}`} className="flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
@@ -145,7 +192,6 @@ export default function MovieCarousel({
             {activeMovie.overview}
           </p>
 
-          {/* Action Buttons */}
           <div className="pointer-events-auto mt-2 flex flex-wrap items-center gap-3 sm:mt-4">
             <Link
               href={`/watch/${activeMovie.id}`}
@@ -165,20 +211,22 @@ export default function MovieCarousel({
           </div>
         </div>
 
-        {/* Slide Progress Indicators */}
-        <div className="pointer-events-auto flex items-center justify-center gap-2 pb-1 md:justify-end">
+        {/* Navigation */}
+        <div className="pointer-events-auto flex w-full items-center justify-end gap-2 pb-1">
           {movies.map((movie, i): JSX.Element => (
             <button
               key={movie.id}
               type="button"
               aria-label={`Go to slide ${i + 1}: ${movie.title}`}
               aria-current={i === safeIndex ? "true" : undefined}
-              onClick={() => setActiveIndex(i)}
+              onClick={() => goTo(i)}
               className={`h-1.5 cursor-pointer overflow-hidden rounded-full bg-white/40 transition-all duration-300 ${
                 i === safeIndex ? "activeSlide w-10" : "w-3 hover:bg-white/70"
               }`}
             >
-              {i === safeIndex && <div className="sliding h-full bg-white" />}
+              {i === safeIndex && (
+                <div key={safeIndex} className="sliding h-full bg-white" />
+              )}
             </button>
           ))}
         </div>

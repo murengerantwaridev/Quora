@@ -45,3 +45,7 @@ export type TMDBMovieImagesResponse = {
   logos: TMDBImageAsset[];
   posters: TMDBImageAsset[];
 };
+export type ImageType = {
+  id: number;
+  url: string | null;
+};

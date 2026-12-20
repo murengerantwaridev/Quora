@@ -1,20 +1,28 @@
 @import "tailwindcss";
 
-* {
+@layer base {
+  * {
     outline: none;
+  }
 }
 
-.activeSlide {
+@layer components {
+  .activeSlide {
     @apply w-10 transition-all duration-300;
+  }
+
+  .sliding {
+    width: 0%;
+    height: 100%;
+    animation: slideProgress 4s linear forwards;
+  }
 }
-.sliding {
-    animation: activeSlide 4s ease-in forwards;
-}
-@keyframes activeSlide {
-    from {
-        width: 0%;
-    }
-    to {
-        width: 100%;
-    }
+
+@keyframes slideProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
 }

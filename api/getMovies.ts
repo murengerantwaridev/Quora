@@ -1,13 +1,12 @@
 import type { TMDBResponse } from "@/types";
 const BASE_URL = "https://api.themoviedb.org/3";
 import { cacheLife } from "next/cache";
-import type { TMDBImageAsset } from "@/types";
 import type { TMDBMovieImagesResponse } from "@/types";
 export async function getMovies() {
   "use cache";
   cacheLife("hours");
   try {
-    const res = await fetch(`${BASE_URL}/movie/popular?language=en-US&page=1`, {
+    const res = await fetch(`${BASE_URL}/trending/movie/day?language=en-US`, {
       headers: {
         accept: "application/json",
         authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,

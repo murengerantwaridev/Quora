@@ -3,6 +3,7 @@ import { url } from "node:inspector/promises";
 import { hostname } from "node:os";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["192.168.1.74"],
   /* config options here */
   experimental: {
     agentFeedback: true,

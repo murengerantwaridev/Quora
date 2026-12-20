@@ -6,11 +6,12 @@ export default async function VideoViewer({
   const { id } = await params;
   return (
     <iframe
-      src={`https://cinesrc.st/embed/movie/${id}`}
+      src="https://vidcore.org/embed/movie/533535"
       width="100%"
       height="100%"
+      frameBorder="0"
       allowFullScreen
-      allow="autoplay; fullscreen; picture-in-picture"
-    />
+      allow="autoplay; encrypted-media"
+    ></iframe>
   );
 }
