@@ -4,6 +4,7 @@ import "./globals.css";
 import LeftNavbar from "@/components/LeftNavbar";
 import Navbar from "@/components/Navbar";
 import { Suspense } from "react";
+import Footer from "@/components/footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
         </Suspense>
         {children}
+        <Footer />
       </body>
     </html>
   );

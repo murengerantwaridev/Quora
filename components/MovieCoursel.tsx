@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { ImageType, Movie, MovieCarouselProps } from "@/types";
@@ -64,20 +63,6 @@ export default function MovieCarousel({
     [movieCount],
   );
 
-  // Navigate to the next slide.
-  const goNext = useCallback(() => {
-    setActiveIndex((prev) =>
-      movieCount > 0 ? (prev + 1) % movieCount : 0,
-    );
-  }, [movieCount]);
-
-  // Navigate to the previous slide.
-  const goPrev = useCallback(() => {
-    setActiveIndex((prev) =>
-      movieCount > 0 ? (prev - 1 + movieCount) % movieCount : 0,
-    );
-  }, [movieCount]);
-
   // Autoplay management.
   useEffect(() => {
     if (movieCount <= 1 || isPaused) return;
@@ -115,11 +100,7 @@ export default function MovieCarousel({
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={(event) => {
-        if (
-          !event.currentTarget.contains(
-            event.relatedTarget as Node | null,
-          )
-        ) {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setIsPaused(false);
         }
       }}
@@ -147,7 +128,7 @@ export default function MovieCarousel({
                   fill
                   priority={idx === safeIndex}
                   sizes="100vw"
-                  className="object-cover object-top"
+                  className="object-cover object-center"
                 />
               )}
             </div>
@@ -171,16 +152,11 @@ export default function MovieCarousel({
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold text-white/90 sm:text-base">
             <div className="inline-flex items-center gap-1.5">
               <Star className="h-4 w-4 fill-white text-white lg:h-[18px] lg:w-[18px]" />
-              <span>
-                {(activeMovie.vote_average ?? 0).toFixed(1)}
-              </span>
+              <span>{(activeMovie.vote_average ?? 0).toFixed(1)}</span>
             </div>
 
             {metadataItems.map((item, i): JSX.Element => (
-              <div
-                key={`${item}-${i}`}
-                className="flex items-center gap-2.5"
-              >
+              <div key={`${item}-${i}`} className="flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
                 <span>{item}</span>
               </div>
@@ -220,9 +196,7 @@ export default function MovieCarousel({
               aria-current={i === safeIndex ? "true" : undefined}
               onClick={() => goTo(i)}
               className={`h-1.5 cursor-pointer overflow-hidden rounded-full bg-white/40 transition-all duration-300 ${
-                i === safeIndex
-                  ? "activeSlide w-10"
-                  : "w-3 hover:bg-white/70"
+                i === safeIndex ? "activeSlide w-10" : "w-3 hover:bg-white/70"
               }`}
             >
               {i === safeIndex && (

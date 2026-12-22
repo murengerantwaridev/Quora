@@ -2,7 +2,7 @@ import type { TMDBResponse } from "@/types";
 const BASE_URL = "https://api.themoviedb.org/3";
 import { cacheLife } from "next/cache";
 import type { TMDBMovieImagesResponse } from "@/types";
-export async function getMovies() {
+export async function getMovies({ size }: { size: number }) {
   "use cache";
   cacheLife("hours");
   try {
@@ -13,7 +13,7 @@ export async function getMovies() {
       },
     });
     const data: TMDBResponse = await res.json();
-    return data.results.slice(0, 5);
+    return data.results.slice(0, size);
   } catch (error) {
     console.error(error);
   }
